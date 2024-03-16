@@ -14,7 +14,7 @@ export class NotificationsResolver {
   }
 
  
-  }
+}
 
   
 
