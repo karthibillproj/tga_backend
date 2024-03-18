@@ -21,7 +21,7 @@ import { NotificationModule } from './modules/notifications/notifications.module
       },
     }),
     DynamooseModule.forRoot({
-      local: false,
+      local: true,
       logger: true,
       aws: {
         accessKeyId: "AKIA4W6OPMARER5XIKPU", //process.env.AWS_ACCESS_KEY_ID,
