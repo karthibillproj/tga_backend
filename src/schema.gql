@@ -1,9 +1,11 @@
 type Query {
   notifications: [Notification]
+  orders: [Order]
 }
 
 type Mutation {
   createNotifications(createNotificationInput: CreateNotificationInput!): Notification
+  createOrders(createOrderInput: CreateOrderInput!): Order
 }
 
 scalar DateTime @specifiedBy(url: "https://scalars.graphql.org/andimarek/date-time")
@@ -21,5 +23,27 @@ type Notification {
   date: DateTime
   notificationTypes: String
   message: String
+  status: String
+}
+
+input CreateOrderInput {
+  salesId: String!
+  orderId: String!
+  locationId: String
+  date: DateTime
+  customerNo: String
+  customerEmail: String
+  orderTotal: String
+  status: String
+}
+
+type Order {
+  salesId: String
+  orderId: String
+  locationId: String
+  date: DateTime
+  customerNo: String
+  customerEmail: String
+  orderTotal: String
   status: String
 }

@@ -5,7 +5,8 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { GraphQLModule } from '@nestjs/graphql';
 
-import { NotificationModule } from './modules/notifications/notifications.module'
+import { NotificationModule } from './modules/notifications/notifications.module';
+import { OrderModule } from './modules/orders/orders.module';
 
 
 @Module({
@@ -30,6 +31,7 @@ import { NotificationModule } from './modules/notifications/notifications.module
       },
     }),
     NotificationModule,
+	OrderModule,
   ],
 })
 export class AppModule { }
