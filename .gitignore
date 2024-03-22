@@ -45,4 +45,3 @@ lerna-debug.log*
 
 # Build managers
 .yarn/*
-*lock.json
