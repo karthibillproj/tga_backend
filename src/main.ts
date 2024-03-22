@@ -25,6 +25,6 @@ async function bootstrap() {
   await app.listen(3002);
 
   const { schema } = app.get(GraphQLSchemaHost);
-  writeFileSync(join(process.cwd(), `/src/schema.gql`), printSchema(schema));
+  writeFileSync(join(process.cwd(), `/dist/src/schema.gql`), printSchema(schema));
 }
 bootstrap();
