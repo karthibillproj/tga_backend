@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  reports-server-development:
+    build:
+      context: .
+      target: development
+      dockerfile: Dockerfile
+    image: reports-server-app:development
+    container_name: reports-server-development
+    ports:
+      - '3002:3002'
+    volumes:
+      - .:/usr/src/reports_app
+      - /usr/src/reports_app/node_modules
+    command: npm run start:debug
+
+  reports-server-production:
+    build:
+      context: .
+      target: production
+      dockerfile: Dockerfile
+    image: reports-server-app:production
+    container_name: reports-server-production
+    ports: 
+      - '3002:3002'
+    command: npm run start:prod
