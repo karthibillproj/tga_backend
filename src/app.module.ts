@@ -22,7 +22,7 @@ import { OrderModule } from './modules/orders/orders.module';
       },
     }),
     DynamooseModule.forRoot({
-      local: true,
+      local: false,
       logger: true,
       aws: {
         accessKeyId: "AKIA4W6OPMARER5XIKPU", //process.env.AWS_ACCESS_KEY_ID,
