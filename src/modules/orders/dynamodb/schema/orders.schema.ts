@@ -24,7 +24,7 @@ export const OrderSchema = new Schema({
     type: String,
   },
   orderTotal: {
-    type: Number,
+    type: String,
   },
 });
 
