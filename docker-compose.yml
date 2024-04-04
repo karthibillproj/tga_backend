@@ -24,4 +24,7 @@ services:
     container_name: reports-server-production
     ports: 
       - '3002:3002'
+    volumes:
+      - .:/usr/src/reports_app
+      - /usr/src/reports_app/node_modules
     command: npm run start:prod
