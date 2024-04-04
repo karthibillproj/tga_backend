@@ -9,15 +9,14 @@ type Query {
 
 
 type Mutation {
-  createNotifications(createNotificationInput: CreateNotificationInput!): Notification
+  createNotification(createNotificationInput: NotificationInput!): Notification
   
 }
 
 scalar DateTime
   @specifiedBy(url: "https://scalars.graphql.org/andimarek/date-time")
 
-input CreateNotificationInput {
-  notificationId: String!
+input NotificationInput {
   message: String!
   status: String
   date: DateTime

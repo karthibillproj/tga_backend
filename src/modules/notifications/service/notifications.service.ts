@@ -2,10 +2,10 @@
 
 import { Injectable } from '@nestjs/common';
 
-import { Notification,CreateNotificationInput } from '../models/notifications.model';
+import { Notification, NotificationInput } from '../../../graphql.model';
 import { InjectModel, Model } from 'nestjs-dynamoose';
-import {NotificationKey} from '../dynamodb/interface/notifications.interface'
-//import * as uuid from 'uuid';
+import { NotificationKey } from '../dynamodb/interface/notifications.interface'
+import * as uuid from 'uuid';
 
 
 
@@ -14,15 +14,14 @@ export class NotificationService {
   constructor(
     @InjectModel('Notification')
     private notificationModel: Model<Notification, NotificationKey>,
-  ) {}
-  create(input: CreateNotificationInput) {
-    return this.notificationModel.create(input);
- //   const val = this.notificationModel.create({
-   //   ...input,
-   //   notificationId: uuid.v4(),
-   // });
+  ) { }
+  create(input: NotificationInput) {
+      const val = this.notificationModel.create({
+      ...input,
+      notificationId: uuid.v4(),
+    });
 
-   // return val;
+    return val;
   }
 
   update(key: NotificationKey, notification: Partial<Notification>) {
@@ -32,9 +31,9 @@ export class NotificationService {
   findOne(key: NotificationKey) {
     return this.notificationModel.get(key);
   }
-    findAll() {
-      return this.notificationModel.scan().exec();
-    }
- 
+  findAll() {
+    return this.notificationModel.scan().exec();
+  }
+
 
 }

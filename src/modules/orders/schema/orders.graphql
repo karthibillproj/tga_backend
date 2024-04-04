@@ -4,20 +4,20 @@ schema {
 }
 
 type Query {
-   orders: [Order]
+  getAllOrders: [Order],
+  findOrderById(salesId: String!): Order
 }
 
 
 type Mutation {
-  createOrders(createOrderInput: CreateOrderInput!): Order
-  
+  createOrder(createOrderInput: OrderInput!): Order
+  updateOrder(salesId: String!, updateOrderInput: OrderInput!): Order
 }
 
 scalar DateTime
-  @specifiedBy(url: "https://scalars.graphql.org/andimarek/date-time")
+@specifiedBy(url: "https://scalars.graphql.org/andimarek/date-time")
 
-input CreateOrderInput {
-  salesId: String!
+input OrderInput {
   orderId: String!
   locationId: String
   date: DateTime
@@ -30,12 +30,12 @@ input CreateOrderInput {
 
 
 type Order {
-  salesId: String
-  orderId: String
+  salesId: String!
+  orderId: String!
   locationId: String
   date: DateTime
   customerNo: String
   customerEmail: String
   orderTotal: String
-  status: String 
+  status: String
 }

@@ -1,5 +1,5 @@
 export type NotificationKey ={
-    notificationId: string;
+    notificationId: String;
   }
 
   

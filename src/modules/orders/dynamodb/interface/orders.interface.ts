@@ -1,5 +1,5 @@
 export type OrderKey ={
-    salesId: string;
+    salesId: String;
   }
 
   

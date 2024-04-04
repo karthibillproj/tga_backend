@@ -18,7 +18,7 @@ import { OrderModule } from './modules/orders/orders.module';
       introspection: true,
       playground: true,
       definitions: {
-        path: './modules/vmswrite/models/graphql.model.ts',
+        path: './src/graphql.model.ts',
       },
     }),
     DynamooseModule.forRoot({
