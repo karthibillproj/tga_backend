@@ -7,73 +7,44 @@ FROM node:21.7.1-alpine3.19 As development
 # Set the working directory inside the container to /usr/src/reports_app
 WORKDIR /usr/src/reports_app
 
+# Copy package.json and package-lock.json files into the working directory
+COPY package*.json ./
 
-# Copy package.json and package-lock.json files into the working directory, and set the ownership to the node user and group
-COPY --chown=node:node  package*.json ./
+# Install global dependencies for development
+RUN npm install glob rimraf
 
-RUN chown -R node:node /usr/src/reports_app
+# Install only development dependencies
+RUN npm install
 
-# Install dependencies using npm ci for a more deterministic and faster installation
-RUN npm ci
+# Copy the entire application code into the working directory
+COPY . .
 
-# Copy the rest of the application code into the working directory, and set the ownership to the node user and group
-COPY --chown=node:node  . .
-# Expose port 3002 for the application to be accessible from outside the container
-EXPOSE 3002
-# Define the default command to start the application using npm run start:dev
-CMD ["npm", "run", "start:watch"]
-
-###################
-# BUILD
-###################
-# Use the official Node.js version 21 image based on Alpine Linux as the base image for the build stage
-FROM node:21.7.1-alpine3.19 As build
-
-# Set the working directory inside the container to /usr/src/reports_app
-WORKDIR /usr/src/reports_app
-
-# Copy package.json and package-lock.json files into the working directory, and set the ownership to the node user and group
-COPY --chown=node:node  package*.json ./
-
-# Copy the node_modules directory from the development stage to the build stage, and set the ownership to the node user and group
-COPY --chown=node:node  --from=development /usr/src/reports_app/node_modules ./node_modules
-
-# Copy the rest of the application code into the working directory, and set the ownership to the node user and group
-COPY --chown=node:node  . .
-
-# Run the build command to create the production bundle
+# Run the build command to create the development bundle
 RUN npm run build
+
+# Set the user for subsequent commands to 'node'
+USER node
+###################
+# BUILD FOR PRODUCTION
+###################
+# Use the official Node.js version 21 image based on Alpine Linux as the base image for the production stage
+FROM node:21.7.1-alpine3.19 As production
 
 # Set the NODE_ENV environment variable to "production"
 ARG NODE_ENV=production
 ENV NODE_ENV=${NODE_ENV}
 
-# Set the user for subsequent commands to node
-USER node
-
-###################
-# PRODUCTION
-###################
-# Use the official Node.js version 21 image based on Alpine Linux as the base image for the production stage
-FROM node:21.7.1-alpine3.19 As production
-
 # Set the working directory inside the container to /usr/src/reports_app
 WORKDIR /usr/src/reports_app
 
-# Copy package.json and package-lock.json files into the working directory, and set the ownership to the node user and group
-COPY --chown=node:node  package*.json ./
+# Copy package.json and package-lock.json files into the working directory
+COPY package*.json ./
 
 # Install only production dependencies using npm ci with the --omit=dev flag and clean the npm cache
-RUN npm ci --omit=dev && npm cache clean --force
+RUN npm install --omit=dev
 
-# Copy the dist directory from the build stage to the production stage, and set the ownership to the node user and group
-COPY --chown=node:node  --from=build /usr/src/reports_app/dist ./dist
+# Copy the production-ready code from the development stage to the production stage
+COPY --from=development /usr/src/reports_app/dist ./dist
 
-# Copy the node_modules directory from the build stage to the production stage, and set the ownership to the node user and group
-COPY --chown=node:node  --from=build /usr/src/reports_app/node_modules ./node_modules
-
-# Expose port 3002 for the application to be accessible from outside the container
-EXPOSE 3002
-
-# Define the default command to start the application using npm run start:prod
+# Define the default command to start the application in production mode
 CMD ["npm", "run", "start:prod"]
