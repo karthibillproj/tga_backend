@@ -35,6 +35,7 @@ export interface IMutation {
     createNotification(createNotificationInput: NotificationInput): Nullable<Notification> | Promise<Nullable<Notification>>;
     createOrder(createOrderInput: OrderInput): Nullable<Order> | Promise<Nullable<Order>>;
     updateOrder(salesId: string, updateOrderInput: OrderInput): Nullable<Order> | Promise<Nullable<Order>>;
+    deleteOrder(salesId: string): Nullable<Order> | Promise<Nullable<Order>>;
 }
 
 export interface Notification {

@@ -16,7 +16,7 @@ export class OrdersResolver {
 
   @Query('findOrderById')
   async findOneById(@Args('salesId') salesId: String): Promise<Order> {
-    return this.ordersService.findById({salesId: salesId});
+    return this.ordersService.findById({ salesId: salesId });
   }
 
   @Mutation('createOrder')
@@ -30,6 +30,10 @@ export class OrdersResolver {
   }
 
 
+  @Mutation('deleteOrder')
+  deleteOrder(@Args('salesId') salesId: String) {
+    return this.ordersService.delete({ salesId });
+  }
 }
 
 

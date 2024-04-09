@@ -12,6 +12,7 @@ type Query {
 type Mutation {
   createOrder(createOrderInput: OrderInput!): Order
   updateOrder(salesId: String!, updateOrderInput: OrderInput!): Order
+  deleteOrder(salesId: String!): Order
 }
 
 scalar DateTime

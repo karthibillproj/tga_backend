@@ -26,6 +26,10 @@ export class OrderService {
     return this.orderModel.update(key, order);
   }
 
+  delete(key:OrderKey){
+    return this.orderModel.delete(key);
+  }
+
   findById(key: OrderKey) {
     return this.orderModel.get(key);
   }
