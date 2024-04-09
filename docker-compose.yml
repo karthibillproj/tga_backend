@@ -1,4 +1,4 @@
-version: '3.8'
+version: "3.8"
 
 services:
   develop:
@@ -9,15 +9,14 @@ services:
     image: reports-server-api-app:1.0.0
     container_name: reports-server-api-development
     ports:
-      - 3002:3002
+      - '3002:3002'
     volumes:
-      - .:/usr/src/reports_app
-      - /usr/src/reports_app/node_modules
+      - ./:/usr/src/app
+      - /usr/src/app/node_modules
     networks:
       - reports-server-api-network
     command: npm run start:debug
     restart: unless-stopped
-
   prod:
     build:
       context: .
@@ -26,10 +25,10 @@ services:
     image: reports-server-api-app:1.0.0
     container_name: reports-server-api-app-production
     ports:
-      - 3002:3002
+      - '3002:3002'
     volumes:
-      - .:/usr/src/reports_app
-      - /usr/src/reports_app/node_modules
+      - ./:/usr/src/app
+      - /usr/src/app/node_modules
     networks:
       - reports-server-api-network
     command: npm run start:prod
