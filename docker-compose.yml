@@ -11,7 +11,7 @@ services:
     ports:
       - '3002:3002'
     volumes:
-      - ./:/usr/src/app
+      - .:/usr/src/app
       - /usr/src/app/node_modules
     networks:
       - reports-server-api-network
@@ -27,7 +27,7 @@ services:
     ports:
       - '3002:3002'
     volumes:
-      - ./:/usr/src/app
+      - .:/usr/src/app
       - /usr/src/app/node_modules
     networks:
       - reports-server-api-network

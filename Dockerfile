@@ -56,6 +56,10 @@ FROM node:21.7.1-alpine3.19 As production
 # Set working directory for production stage
 WORKDIR /usr/src/app
 
+# Copy package.json and package-lock.json files into the working directory, and set the ownership to the node user and group
+COPY --chown=node:node  package*.json ./
+
+
 # Copy the production-ready build files from the build stage
 COPY --chown=node:node --from=build /usr/src/app/dist ./dist
 
