@@ -25,13 +25,13 @@ import { OrderModule } from './modules/orders/orders.module';
       local: false,
       logger: true,
       aws: {
-        accessKeyId: "AKIA4W6OPMARER5XIKPU", //process.env.AWS_ACCESS_KEY_ID,
-        secretAccessKey: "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",//process.env.AWS_SECRET_ACCESS_KEY,
-        region: "us-east-1" //process.env.REGION
+        accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+        secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+        region: process.env.AWS_DEFAULT_REGION
       },
     }),
     NotificationModule,
-	OrderModule,
+    OrderModule,
   ],
 })
 export class AppModule { }

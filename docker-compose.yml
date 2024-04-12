@@ -10,13 +10,14 @@ services:
     container_name: reports-server-api-development
     ports:
       - '3002:3002'
-    volumes:
-      - .:/usr/src/app
-      - /usr/src/app/node_modules
     networks:
       - reports-server-api-network
     command: npm run start:debug
     restart: unless-stopped
+    environment:
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_DEFAULT_REGION=${AWS_REGION}
   prod:
     build:
       context: .
@@ -26,12 +27,13 @@ services:
     container_name: reports-server-api-app-production
     ports:
       - '3002:3002'
-    volumes:
-      - .:/usr/src/app
-      - /usr/src/app/node_modules
     networks:
       - reports-server-api-network
     command: npm run start:prod
     restart: unless-stopped
+    environment:
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_DEFAULT_REGION=${AWS_REGION}
 networks:
     reports-server-api-network:
