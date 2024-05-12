@@ -1,19 +1,32 @@
 version: "3.8"
 
 services:
+  rabbitmq:
+    image: rabbitmq:management
+    container_name: 'rabbitmq'
+    ports:
+        - '5672:5672'
+        - '15672:15672'
+    networks:
+        - rabbitmq_nodejs
   develop:
     build:
       context: .
       target: development
       dockerfile: Dockerfile
-    image: reports-server-api-app:1.0.0
-    container_name: reports-server-api-development
+    image: ${ECR_REPOSITORY_URI}/${IMAGE_FULL_NAME}
+    container_name: reports-server-api-app-develop
     ports:
       - '3002:3002'
+    volumes:
+      - .:/usr/src/app
+      - /usr/src/app/node_modules
     networks:
-      - reports-server-api-network
+      - rabbitmq_nodejs
     command: npm run start:debug
     restart: unless-stopped
+    depends_on:
+      - "rabbitmq"
     environment:
       - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
       - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
@@ -23,17 +36,21 @@ services:
       context: .
       target: production
       dockerfile: Dockerfile
-    image: reports-server-api-app:1.0.0
+    image: ${ECR_REPOSITORY_URI}/${IMAGE_FULL_NAME}
     container_name: reports-server-api-app-production
     ports:
       - '3002:3002'
     networks:
-      - reports-server-api-network
+      - rabbitmq_nodejs
     command: npm run start:prod
     restart: unless-stopped
+    depends_on:
+      - "rabbitmq"
     environment:
       - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
       - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
       - AWS_DEFAULT_REGION=${AWS_REGION}
+      
 networks:
-    reports-server-api-network:
+    rabbitmq_nodejs:
+      driver: bridge

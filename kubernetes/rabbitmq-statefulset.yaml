@@ -1,0 +1,45 @@
+# Specifies the Kubernetes API version for this object
+apiVersion: apps/v1
+
+# Specifies that this object is a StatefulSet
+kind: StatefulSet
+
+# Metadata for the StatefulSet, including its name
+metadata:
+  name: rabbitmq-statefulset
+
+# Specification for the StatefulSet, defining how to manage stateful Pods
+spec:
+  # Name of the Service responsible for the network identity of the Pods
+  serviceName: rabbitmq
+  
+  # Number of replica Pods to maintain
+  replicas: 1
+  
+  # Selector to determine which Pods the StatefulSet should manage
+  selector:
+    matchLabels:
+      app: rabbitmq
+
+  # Template for creating Pods managed by this StatefulSet
+  template:
+    metadata:
+      # Labels for Pods created using this template
+      labels:
+        app: rabbitmq
+    spec:
+      # Specification for the containers within the Pod
+      containers:
+      - name: rabbitmq-container
+        # Docker image for the container
+        image: rabbitmq:management
+        
+        # Ports to expose from the container
+        ports:
+          - name: rmq-ctr-amqp  # Name of the AMQP port
+            protocol: TCP  # Protocol used for the port
+            containerPort: 5672  # Port for RabbitMQ AMQP (Advanced Message Queuing Protocol)
+          - name: rmq-ctr-http  # Name of the management HTTP port
+            protocol: TCP  # Protocol used for the port
+            containerPort: 15672  # Port for RabbitMQ management HTTP interface        
+        # Additional environment variables, volume mounts, and other configuration can be added here

@@ -221,3 +221,130 @@ curl -X PATCH 'http://localhost:3000/dev/notification/a30f7101-2434-4443-87fa-49
 
 - Author - [Hardys](mailto:hardyscc@gmail.com)
 - Twitter - [@hardyscchk](https://twitter.com/hardyscchk)
+
+# AWS GitLab CI/CD Pipeline Setup
+
+## GitLab Variables
+
+This repository utilizes the following GitLab variables for AWS:
+
+- **AWS_ACCESS_KEY_ID**: The access key ID for your AWS account.
+- **AWS_ECR_REPO_NAME**: The name of the Amazon ECR repository used in this project.
+- **AWS_EKS_CLUSTER_NAME**: The name of the Amazon EKS cluster being used.
+- **AWS_EKS_NG_NAME**: The name of the Amazon EKS node group within the cluster.
+- **AWS_REGION**: The AWS region where the resources are deployed.
+- **AWS_SECRET_ACCESS_KEY**: The secret access key for your AWS account.
+- **REPOSITORY_URI**: The URI for the ECR repository (replace `<AWS_Account_Id>` with your actual AWS account ID):`<AWS_Account_Id>.dkr.ecr.us-east-1.amazonaws.com`
+	
+## GitLab Runner on Amazon Linux 2 EC2 Instance
+
+This guide details setting up a GitLab Runner on an Amazon Linux 2 EC2 instance. The runner will execute your GitLab CI/CD pipelines.
+
+**Prerequisites:**
+
+* An Amazon Linux 2 EC2 instance with SSH access.
+* A GitLab account with a project requiring a runner.
+
+**Steps:**
+
+1. **Launch and Login:** Launch an Amazon Linux 2 EC2 instance and log in via SSH.
+
+2. **Install Git:**
+
+   ```bash
+   sudo yum -y install git
+   ```
+
+3. **Download GitLab Runner Binary:**
+
+   ```bash
+   sudo curl -L --output /usr/bin/gitlab-runner "https://gitlab-runner-downloads.s3.amazonaws.com/latest/binaries/gitlab-runner-linux-amd64"
+   ```
+
+4. **Make Runner Executable:**
+
+   ```bash
+   sudo chmod +x /usr/bin/gitlab-runner
+   ```
+
+5. **Create GitLab Runner User:**
+
+   ```bash
+   sudo useradd --comment 'GitLab Runner' --create-home gitlab-runner --shell /bin/bash
+   ```
+
+6. **Install Runner:**
+
+   ```bash
+   sudo gitlab-runner install --user=gitlab-runner --working-directory=/home/gitlab-runner
+   ```
+
+7. **Register Runner with GitLab:**
+
+   * Obtain a registration token from your GitLab project's CI/CD settings under Runners.
+   * sudo gitlab-runner register -n \
+	  --url "https://pscode.lioncloud.net" \
+	  --registration-token REGISTRATION_TOKEN  \
+	  --executor docker \
+	  --description "My Docker Runner" \
+	  --docker-image "docker:24.0.5" \
+	  --docker-privileged \
+	  --docker-volumes "/certs/client"
+	
+	* Get token by using steps in below		* https://docs.gitlab.com/ee/ci/runners/runners_scope.html#create-a-project-runner-with-a-runner-authentication-token
+
+8. **Start Runner Service:**
+
+   ```bash
+   sudo gitlab-runner run
+   ```
+
+   Verify the runner's status in the GitLab project's CI/CD > Runners section.
+
+**Optional: Configure sudo access for Runner User**
+
+1. Add the `gitlab-runner` user to the `wheel` group:
+
+   ```bash
+   sudo usermod -aG wheel gitlab-runner
+   ```
+
+2. Edit the `/etc/sudoers` file (use `sudo visudo` with caution) and add:
+
+   ```
+   gitlab-runner ALL=(ALL) NOPASSWD:ALL
+   ```
+
+   This allows the runner to use `sudo` without a password prompt (be aware of security implications).
+
+**Additional Steps**
+
+- Update packages: `sudo yum -y update`
+- Install Docker (if needed): `sudo yum -y install docker`
+- Start Docker service: `sudo service docker start`
+
+**Notes:**
+
+* The executor type (step 7) depends on your project's requirements (e.g., shell for basic scripts, docker for containerized builds).
+* Configure security groups on your EC2 instance to allow communication with your GitLab server.
+* Consider using environment variables for sensitive information like the registration token instead of storing it directly in commands.
+
+## Get Your ALB DNS Name from AWS Console
+
+This guide walks you through retrieving the DNS name of your Application Load Balancer (ALB) using the AWS Management Console.
+
+**Prerequisites**
+
+* An AWS account with access to the console.
+* Permissions to view ALBs.
+
+**Steps:**
+
+1. **Navigate to Elastic Load Balancing:** In the AWS Management Console search bar, type "Elastic Load Balancing" and select the service. Alternatively, navigate to Services > EC2 > Load Balancers.
+
+2. **Select your ALB:** Locate your ALB by name or identifier and click on it to access details.
+
+3. **Find the DNS Name:** Look for the "DNS name" field under the "Description" tab. This is your ALB's public URL (e.g., `your-alb-name.region.elasticloadbalancing.amazonaws.com`).
+  - GraphQL URL :  <your-alb-url>/graphql
+  - RabbitMQ URL : <your-alb-url>
+   

@@ -1,0 +1,63 @@
+# Specifies the Kubernetes API version for this object
+apiVersion: networking.k8s.io/v1
+
+# Specifies that this object is an Ingress
+kind: Ingress
+
+# Metadata for the Ingress, including its name
+metadata:
+  name: reports-write-ingress
+  annotations:  # Additional annotations for configuring the Ingress
+    # Annotation to specify the load balancer scheme as internet-facing
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    # Annotation to specify the target type as IP for the load balancer
+    alb.ingress.kubernetes.io/target-type: ip
+    # Annotation to specify health check protocol as HTTP
+    alb.ingress.kubernetes.io/healthcheck-protocol: HTTP
+    # Annotation to specify health check port as traffic-port
+    alb.ingress.kubernetes.io/healthcheck-port: traffic-port
+    # Annotation to specify health check interval in seconds
+    alb.ingress.kubernetes.io/healthcheck-interval-seconds: '15'
+    # Annotation to specify health check timeout in seconds
+    alb.ingress.kubernetes.io/healthcheck-timeout-seconds: '5'
+    # Annotation to specify success HTTP status codes for health check
+    alb.ingress.kubernetes.io/success-codes: '200'
+    # Annotation to specify healthy threshold count for health check
+    alb.ingress.kubernetes.io/healthy-threshold-count: '2'
+    # Annotation to specify unhealthy threshold count for health check
+    alb.ingress.kubernetes.io/unhealthy-threshold-count: '2'
+    # Annotation to specify the name of the load balancer
+    alb.ingress.kubernetes.io/load-balancer-name: "reports-write-server-lb"
+
+# Specification for the Ingress, defining routing rules
+spec:
+  ingressClassName: alb  # Specifies the class name for the Ingress controller
+  # Rules for routing incoming HTTP traffic
+  rules:
+    - http:
+        # Paths to match for incoming requests
+        paths:
+          # Route requests with /api prefix to reports-server-api-service
+          - path: /graphql
+            # Specifies the type of path matching, in this case, Prefix
+            pathType: Prefix
+            # Backend service to forward the matched requests to
+            backend:
+              service:
+                # Name of the backend service handling the requests
+                name: reports-server-api-service
+                # Port number of the backend service to send requests to
+                port:
+                  number: 80
+          # Route requests with /rabbitmq prefix to rabbitmq-service
+          - path: /
+            # Specifies the type of path matching, in this case, Prefix
+            pathType: Prefix
+            # Backend service to forward the matched requests to
+            backend:
+              service:
+                # Name of the backend service handling the requests
+                name: rabbitmq
+                # Port number of the backend service to send requests to
+                port:
+                  number: 15672

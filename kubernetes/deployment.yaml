@@ -1,0 +1,37 @@
+apiVersion: apps/v1  # Specifies the Kubernetes API version for this object
+kind: Deployment  # Specifies that this object is a Deployment
+metadata:
+  name: reports-server-api-deploy  # Name of the Deployment object
+  labels:
+    app: reports-server-api-ws  # Label to identify this Deployment
+spec:
+  replicas: 1  # Number of replica Pods to maintain
+  selector:
+    matchLabels:
+      app: reports-server-api-ws  # Select Pods with this label to manage
+  template:
+    metadata:
+      labels:
+        app: reports-server-api-ws  # Labels for Pods created using this template
+    spec:
+      containers:
+      - name: reports-server-api-container  # Name of the container
+        env:  # Environment variables for the container
+        - name: AWS_ACCESS_KEY_ID  # Name of the environment variable for AWS access key ID
+          valueFrom:  # Retrieve value from another source
+            secretKeyRef:  # Retrieve value from a Secret
+              name: aws-credentials  # Name of the Secret containing AWS credentials
+              key: AWS_ACCESS_KEY_ID  # Key within the Secret for the AWS access key ID
+        - name: AWS_SECRET_ACCESS_KEY  # Name of the environment variable for AWS secret access key
+          valueFrom:  # Retrieve value from another source
+            secretKeyRef:  # Retrieve value from a Secret
+              name: aws-credentials  # Name of the Secret containing AWS credentials
+              key: AWS_SECRET_ACCESS_KEY  # Key within the Secret for the AWS secret access key
+        - name: AWS_DEFAULT_REGION  # Name of the environment variable for AWS default region
+          valueFrom:  # Retrieve value from another source
+            secretKeyRef:  # Retrieve value from a Secret
+              name: aws-credentials  # Name of the Secret containing AWS credentials
+              key: AWS_DEFAULT_REGION  # Key within the Secret for the AWS default region
+        image: $ECR_REPOSITORY_URI/$IMAGE_FULL_NAME  # Docker image for the container
+        ports:  # Ports to expose from the container
+        - containerPort: 3002  # Port to expose from the container

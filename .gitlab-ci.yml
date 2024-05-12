@@ -1,0 +1,163 @@
+# Define the stages of the pipeline
+stages:
+  # Stage to check if the ECR repository exists
+  - setup_ecr_repo 
+  # Stage to deploy the EKS cluster
+  - setup_cluster 
+  # Stage to build the Docker image
+  - build 
+  # Stage to deploy the application
+  - deploy 
+  # Stage to perform cleanup tasks
+  - cleanup 
+
+# Define variables used throughout the pipeline
+variables:
+  AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}  # AWS Access Key ID
+  AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}  # AWS Secret Access Key
+  AWS_DEFAULT_REGION: ${AWS_REGION} # AWS region
+  ECR_REPOSITORY_URI: ${REPOSITORY_URI} # URI of the ECR repository
+  IMAGE_NAME: ${AWS_ECR_REPO_NAME} # Name of the Docker image
+  COMMON_TAG_PREFIX: "v"  # Define a common tag prefix
+  IMAGE_FULL_NAME: '' # Full name of the Docker image
+  EKS_CLUSTER_NAME: ${AWS_EKS_CLUSTER_NAME} # Name of the EKS cluster
+  EKS_NG_NAME: ${AWS_EKS_NG_NAME}  # Name of the EKS node group
+
+# Stage to check if the ECR repository exists, and create it if not
+setup_ecr_repo:
+  stage: setup_ecr_repo
+  before_script:
+    # Install necessary tools
+    - apk add --no-cache python3 py3-pip  # Install Python and pip
+    - pip3 install awscli  # Install AWS CLI
+  script:
+    # Check if repository exists, create if not
+    - if aws ecr describe-repositories --repository-names $IMAGE_NAME &> /dev/null; then
+        echo "ECR repository $IMAGE_NAME already exists.";
+      else
+        echo "ECR repository $IMAGE_NAME does not exist, creating...";
+        aws ecr create-repository --repository-name $IMAGE_NAME --region $AWS_DEFAULT_REGION;
+        echo "ECR repository $IMAGE_NAME created successfully.";
+      fi
+
+# Stage to deploy the EKS cluster if it doesn't exist
+setup_cluster:
+  stage: setup_cluster
+  before_script:
+    # Install necessary tools
+    - apk add --no-cache curl  # Install curl
+    - curl --silent --location "https://github.com/weaveworks/eksctl/releases/latest/download/eksctl_$(uname -s)_amd64.tar.gz" | tar xz -C /tmp  # Install eksctl
+    - mv /tmp/eksctl /usr/local/bin
+    - chmod +x /usr/local/bin/eksctl
+  script:
+    # Replace placeholders with actual values
+    - sed -i "s/\$CLUSTER_NAME/$EKS_CLUSTER_NAME/g" cloudformation/cluster.yaml;
+    - sed -i "s/\$AWS_DEFAULT_REGION/$AWS_DEFAULT_REGION/g" cloudformation/cluster.yaml;
+    - sed -i "s/\$NG_NAME/$EKS_NG_NAME/g" cloudformation/cluster.yaml;
+    # Check if the EKS cluster exists
+    - |
+      if ! eksctl get cluster --name $EKS_CLUSTER_NAME &> /dev/null; then
+        echo "Cluster $EKS_CLUSTER_NAME does not exist, creating...";
+        eksctl create cluster -f cloudformation/cluster.yaml;
+        eksctl utils associate-iam-oidc-provider --cluster $EKS_CLUSTER_NAME --approve
+      else
+        echo "Cluster $EKS_CLUSTER_NAME already exists";
+      fi
+
+# Stage to build and push the Docker image
+build:
+  stage: build
+  image: docker:24.0.6
+  services:
+    - docker:24.0.6-dind
+  before_script:
+    # Install necessary tools
+    - apk add --no-cache python3 py3-pip  # Install Python and pip
+    - pip3 install awscli  # Install AWS CLI
+  script:
+    - TIMESTAMP=$(date +%Y%m%d%H%M%S)
+    - VERSION="${COMMON_TAG_PREFIX}${TIMESTAMP}-${CI_COMMIT_SHORT_SHA}" # Docker Tag version
+    - export IMAGE_FULL_NAME="${IMAGE_NAME}:${VERSION}"
+    - echo "IMAGE_FULL_NAME=${IMAGE_FULL_NAME}" 
+    - echo "" >> .env  # Add a newline
+    - echo "IMAGE_FULL_NAME=${IMAGE_FULL_NAME}" >> $CI_ENVIRONMENT_NAME.env
+    # Authenticate Docker to push to ECR
+    - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $ECR_REPOSITORY_URI;
+    # Replace placeholders with actual values
+    - sed -i "s/\${AWS_DEFAULT_REGION}/$AWS_DEFAULT_REGION/g" docker-compose.yml;
+    # Build and push Docker image
+    - docker-compose build --push prod
+  artifacts:
+    paths:
+      - $CI_ENVIRONMENT_NAME.env
+
+# Stage to deploy the application to the EKS cluster
+deploy:
+  stage: deploy
+  before_script:
+    # Install necessary tools
+    - apk add --no-cache curl python3 py3-pip bash  # Install curl, Python, pip and bash
+    - curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"  # Install kubectl
+    - mv kubectl /usr/local/bin
+    - chmod +x /usr/local/bin/kubectl
+    - pip3 install awscli  # Install AWS CLI
+    - chmod +x $CI_ENVIRONMENT_NAME.env
+    # Install Helm
+    - curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3
+    - chmod +x get_helm.sh
+    - ./get_helm.sh
+  script:
+    - BASE64_AWS_ACCESS_KEY_ID=$(echo -n "$AWS_ACCESS_KEY_ID" | base64)
+    - BASE64_AWS_SECRET_ACCESS_KEY=$(echo -n "$AWS_SECRET_ACCESS_KEY" | base64)
+    - BASE64_AWS_DEFAULT_REGION=$(echo -n "$AWS_DEFAULT_REGION" | base64)
+    - source $CI_ENVIRONMENT_NAME.env
+    # Deploy application to EKS cluster
+    - echo "Deploying..."
+    - echo "Deploying version ${IMAGE_FULL_NAME}"
+    # Update kubeconfig for EKS cluster
+    - aws eks update-kubeconfig --region $AWS_DEFAULT_REGION --name $EKS_CLUSTER_NAME;
+    # Check if namespace exists, create if not
+    - |
+      if kubectl get namespace reports-deployment; then
+        echo "Namespace already exists"
+      else
+        echo "Namespace does not exist, creating..."
+        kubectl create namespace reports-deployment
+      fi
+    ## Replace placeholders with actual values for kubernetes/deployment.yaml
+    - sed -i "s/\$ECR_REPOSITORY_URI/$ECR_REPOSITORY_URI/g" kubernetes/deployment.yaml;
+    - sed -i "s/\$IMAGE_FULL_NAME/${IMAGE_FULL_NAME}/g" kubernetes/deployment.yaml;
+    ## Replace placeholders with actual values for kubernetes/deployment.yaml
+    - sed -i "s/\$AWS_ACCESS_KEY_ID/$BASE64_AWS_ACCESS_KEY_ID/g" kubernetes/aws-secret.yaml;
+    - sed -i "s/\$AWS_SECRET_ACCESS_KEY/$BASE64_AWS_SECRET_ACCESS_KEY/g" kubernetes/aws-secret.yaml;
+    - sed -i "s/\$AWS_DEFAULT_REGION/$BASE64_AWS_DEFAULT_REGION/g" kubernetes/aws-secret.yaml;
+    # Apply Kubernetes manifests for deployment and service
+    ## Rabbitmq
+    # - kubectl apply -f kubernetes/rabbitmq-deployment.yaml -n reports-deployment
+    - kubectl apply -f kubernetes/rabbitmq-statefulset.yaml -n reports-deployment
+    - kubectl apply -f kubernetes/rabbitmq-service.yaml -n reports-deployment
+    ## Nestjs Application
+    - kubectl apply -f kubernetes/aws-secret.yaml -n reports-deployment
+    - kubectl apply -f kubernetes/deployment.yaml -n reports-deployment
+    - kubectl apply -f kubernetes/service.yaml -n reports-deployment
+    ## Ingress
+    - kubectl apply -f kubernetes/ingress.yaml -n reports-deployment
+    - |
+      if kubectl get deployment -n kube-system aws-load-balancer-controller; then
+        echo "aws-load-balancer-controller already exists"
+      else
+        echo "aws-load-balancer-controller does not exist, installing..."
+        helm repo add eks https://aws.github.io/eks-charts
+        helm repo update eks
+        helm install aws-load-balancer-controller eks/aws-load-balancer-controller \
+          -n kube-system \
+          --set clusterName=$EKS_CLUSTER_NAME \
+          --set serviceAccount.create=false \
+          --set serviceAccount.name=aws-load-balancer-controller \
+          --set region=$AWS_DEFAULT_REGION
+      fi
+# Stage to perform cleanup tasks
+cleanup:
+  stage: cleanup
+  script:
+    - rm $CI_ENVIRONMENT_NAME.env  # Remove environment file
