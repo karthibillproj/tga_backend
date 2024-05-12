@@ -345,6 +345,6 @@ This guide walks you through retrieving the DNS name of your Application Load Ba
 2. **Select your ALB:** Locate your ALB by name or identifier and click on it to access details.
 
 3. **Find the DNS Name:** Look for the "DNS name" field under the "Description" tab. This is your ALB's public URL (e.g., `your-alb-name.region.elasticloadbalancing.amazonaws.com`).
-  - GraphQL URL :  <your-alb-url>/graphql
-  - RabbitMQ URL : <your-alb-url>
+  - GraphQL URL :  `<your-alb-url>/graphql`
+  - RabbitMQ URL : `<your-alb-url>`
    
