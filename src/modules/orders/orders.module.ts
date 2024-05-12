@@ -5,6 +5,8 @@ import { DynamooseModule } from 'nestjs-dynamoose';
 
 import { OrdersResolver } from './resolver/orders.resolver';
 import { OrderService } from './service/orders.service';
+import { RabbitmqPublisherService } from 'src/rabbitmq-publisher/rabbitmq-publisher.service';
+import { RabbitmqConsumerService } from 'src/rabbitmq-consumer/rabbitmq-consumer.service';
 
 @Module({
   imports: [
@@ -17,6 +19,6 @@ import { OrderService } from './service/orders.service';
     }]),
 
   ],
-  providers: [OrderService, OrdersResolver],
+  providers: [OrderService, OrdersResolver,RabbitmqPublisherService, RabbitmqConsumerService],
 })
 export class OrderModule {}

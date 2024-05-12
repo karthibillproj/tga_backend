@@ -2,12 +2,11 @@ import { DynamooseModule } from 'nestjs-dynamoose';
 
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
 import { GraphQLModule } from '@nestjs/graphql';
 
 import { NotificationModule } from './modules/notifications/notifications.module';
 import { OrderModule } from './modules/orders/orders.module';
-
+import { ConfigModule } from '@nestjs/config';
 
 @Module({
   imports: [
@@ -32,6 +31,7 @@ import { OrderModule } from './modules/orders/orders.module';
     }),
     NotificationModule,
     OrderModule,
-  ],
+
+  ]
 })
 export class AppModule { }
