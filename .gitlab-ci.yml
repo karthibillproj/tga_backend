@@ -51,15 +51,19 @@ setup_cluster:
     - chmod +x /usr/local/bin/eksctl
   script:
     # Replace placeholders with actual values
-    - sed -i "s/\$CLUSTER_NAME/$EKS_CLUSTER_NAME/g" cloudformation/cluster.yaml;
-    - sed -i "s/\$AWS_DEFAULT_REGION/$AWS_DEFAULT_REGION/g" cloudformation/cluster.yaml;
-    - sed -i "s/\$NG_NAME/$EKS_NG_NAME/g" cloudformation/cluster.yaml;
+    - sed -i "s/\$CLUSTER_NAME/$EKS_CLUSTER_NAME/g" cloudformation/cluster-config.yaml;
+    - sed -i "s/\$AWS_DEFAULT_REGION/$AWS_DEFAULT_REGION/g" cloudformation/cluster-config.yaml;
+    - sed -i "s/\$NG_NAME/$EKS_NG_NAME/g" cloudformation/cluster-config.yaml;
+    - sed -i "s/\$CLUSTER_NAME/$EKS_CLUSTER_NAME/g" cloudformation/nodegroup-config.yaml;
+    - sed -i "s/\$AWS_DEFAULT_REGION/$AWS_DEFAULT_REGION/g" cloudformation/nodegroup-config.yaml;
+    - sed -i "s/\$NG_NAME/$EKS_NG_NAME/g" cloudformation/nodegroup-config.yaml;
     # Check if the EKS cluster exists
     - |
       if ! eksctl get cluster --name $EKS_CLUSTER_NAME &> /dev/null; then
         echo "Cluster $EKS_CLUSTER_NAME does not exist, creating...";
-        eksctl create cluster -f cloudformation/cluster.yaml;
+        eksctl create cluster -f cloudformation/cluster-config.yaml;
         eksctl utils associate-iam-oidc-provider --cluster $EKS_CLUSTER_NAME --approve
+        eksctl create nodegroup -f cloudformation/nodegroup-config.yaml
       else
         echo "Cluster $EKS_CLUSTER_NAME already exists";
       fi

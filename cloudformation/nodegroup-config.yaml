@@ -9,19 +9,7 @@ metadata:
   name: $CLUSTER_NAME  # Name of the EKS cluster
   region: $AWS_DEFAULT_REGION  # AWS region where the cluster is located
   version: "1.29"  # Desired Kubernetes version
-
-# IAM configuration for the cluster
-iam:
-  withOIDC: true
-  # Configuration for service accounts
-  serviceAccounts:
-    # Metadata for the service account
-  - metadata:
-      name: aws-load-balancer-controller  # Name of the service account
-      namespace: kube-system  # Namespace where the service account resides
-    # Attach well-known policies to the service account
-    wellKnownPolicies:
-      awsLoadBalancerController: true  # AWS Load Balancer Controller policy
+  
 # Specification for managed node groups within the cluster
 managedNodeGroups:
   - name: $NG_NAME  # Name of the managed node group
