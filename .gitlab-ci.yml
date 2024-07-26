@@ -136,6 +136,7 @@ deploy:
     - sed -i "s/\$AWS_SECRET_ACCESS_KEY/$BASE64_AWS_SECRET_ACCESS_KEY/g" kubernetes/aws-secret.yaml;
     - sed -i "s/\$AWS_DEFAULT_REGION/$BASE64_AWS_DEFAULT_REGION/g" kubernetes/aws-secret.yaml;
     # Apply Kubernetes manifests for deployment and service
+    - kubectl apply -f kubernetes/metrics-server.yaml -n kube-system
     ## Rabbitmq
     # - kubectl apply -f kubernetes/rabbitmq-deployment.yaml -n reports-deployment
     - kubectl apply -f kubernetes/rabbitmq-statefulset.yaml -n reports-deployment
@@ -146,6 +147,7 @@ deploy:
     - kubectl apply -f kubernetes/service.yaml -n reports-deployment
     ## Ingress
     - kubectl apply -f kubernetes/ingress.yaml -n reports-deployment
+    - kubectl apply -f kubernetes/hpa.yaml -n reports-deployment
     - |
       if kubectl get deployment -n kube-system aws-load-balancer-controller; then
         echo "aws-load-balancer-controller already exists"

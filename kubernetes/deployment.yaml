@@ -35,3 +35,11 @@ spec:
         image: $ECR_REPOSITORY_URI/$IMAGE_FULL_NAME  # Docker image for the container
         ports:  # Ports to expose from the container
         - containerPort: 3002  # Port to expose from the container
+        
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "256Mi"
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
