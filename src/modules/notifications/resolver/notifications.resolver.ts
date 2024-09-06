@@ -2,7 +2,7 @@
 
 import { Query, Resolver,Mutation,Args } from '@nestjs/graphql';
 import { NotificationService } from '../service/notifications.service';
-import {Notification, NotificationInput } from '../../../graphql.model'
+import {Notification, NotificationInput, UpdateNotificationInput } from '../../../graphql.model'
 
 
 @Resolver('Notifications')
@@ -16,7 +16,13 @@ export class NotificationsResolver {
   @Mutation('createNotification')
   async createNotification(@Args('createNotificationInput') args: NotificationInput): Promise<Notification> {
     return await this.notificationsService.create(args);
-  }  
+  }
+  
+  @Mutation('updateNotification')
+  async updateNotification(@Args('notificationId') notificationId: String, @Args('updateNotificationInput') updateNotificationInput: UpdateNotificationInput): Promise<Notification> {
+    return await this.notificationsService.update({ notificationId: notificationId }, updateNotificationInput);
+  }
+  
 }
 
   
