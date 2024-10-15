@@ -5,6 +5,7 @@ schema {
 
 type Query {
    notifications: [Notification]
+   notificationsByStatus(status: String!): [Notification]
 }
 
 

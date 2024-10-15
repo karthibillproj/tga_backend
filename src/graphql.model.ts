@@ -34,6 +34,7 @@ export interface OrderInput {
 
 export interface IQuery {
     notifications(): Nullable<Nullable<Notification>[]> | Promise<Nullable<Nullable<Notification>[]>>;
+    notificationsByStatus(status: string): Nullable<Nullable<Notification>[]> | Promise<Nullable<Nullable<Notification>[]>>;
     getAllOrders(): Nullable<Nullable<Order>[]> | Promise<Nullable<Nullable<Order>[]>>;
     findOrderById(salesId: string): Nullable<Order> | Promise<Nullable<Order>>;
 }

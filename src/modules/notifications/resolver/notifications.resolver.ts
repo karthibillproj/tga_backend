@@ -13,6 +13,13 @@ export class NotificationsResolver {
    async getNotifications() {
     return this.notificationsService.findAll();
   }
+
+  @Query('notificationsByStatus')
+  async getNotificationsByStatus(@Args('status') status: string) {
+    return this.notificationsService.findByStatus(status);
+  }
+
+
   @Mutation('createNotification')
   async createNotification(@Args('createNotificationInput') args: NotificationInput): Promise<Notification> {
     return await this.notificationsService.create(args);
