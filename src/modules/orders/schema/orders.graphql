@@ -24,11 +24,32 @@ input OrderInput {
   date: DateTime
   customerNo: String
   customerEmail: String
+  orderTotal:String!
+  status: String,
+
+  isReturnOrder:Boolean
+  lineItems: [LineItem!]!
+}
+
+input LineItem {
+  productId: String!
+  productName:String!
+  quantity:Int!
+  price:Float!
+  returnReason:String
+  returnStatus:String
+}
+
+type OrderModel {
+  salesId: String!
+  orderId: String!
+  locationId: String
+  date: DateTime
+  customerNo: String
+  customerEmail: String
   orderTotal: String
   status: String
 }
-
-
 
 type Order {
   salesId: String!
@@ -39,4 +60,6 @@ type Order {
   customerEmail: String
   orderTotal: String
   status: String
+  lineItems:[SaleOrderItem!]!
+  returnItems:[SaleReturnItem!]
 }

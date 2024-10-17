@@ -1,5 +1,4 @@
-export type OrderKey ={
-    salesId: String;
-  }
+export type OrderKey = {
+  salesId: string;
+}
 
-  

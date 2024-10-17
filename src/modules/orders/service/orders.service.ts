@@ -2,29 +2,29 @@
 
 import { Injectable } from '@nestjs/common';
 
-import { Order, OrderInput } from '../../../graphql.model';
+import { OrderInput, OrderModel } from '../../../graphql.model';
 import { InjectModel, Model } from 'nestjs-dynamoose';
 import { OrderKey } from '../dynamodb/interface/orders.interface'
-import * as uuid from 'uuid';
+
 import { RabbitmqPublisherService } from 'src/rabbitmq-publisher/rabbitmq-publisher.service';
 
 @Injectable()
 export class OrderService {
   constructor(
     @InjectModel('Order')
-    private orderModel: Model<Order, OrderKey>,
+    private orderModel: Model<OrderModel, OrderKey>,
     private readonly rabbitmqPublisherService: RabbitmqPublisherService
   ) { }
-  async create(input: OrderInput) {
-    const val = this.orderModel.create({
+  async create(input: OrderInput, orderKey:OrderKey) {
+    const result = await this.orderModel.create({
       ...input,
-      salesId: uuid.v4(),
+      salesId: orderKey.salesId
     });
-    await this.rabbitmqPublisherService.publishMessage('New Order Created with SaleID:'+(await val).salesId)
-    return val;
+    await this.rabbitmqPublisherService.publishMessage('New Order Created with SaleID:'+result.salesId)
+    return result;
   }
 
-  update(key: OrderKey, order: Partial<Order>) {
+  update(key: OrderKey, order: Partial<OrderModel>) {
     return this.orderModel.update(key, order);
   }
 

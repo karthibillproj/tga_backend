@@ -2,12 +2,19 @@
 
 import { Query, Resolver, Mutation, Args } from '@nestjs/graphql';
 import { OrderService } from '../service/orders.service';
-import { Order, OrderInput } from '../../../graphql.model'
-
+import { Order, OrderInput, OrderModel } from '../../../graphql.model'
+import * as uuid from 'uuid';
+import { SaleOrderItemService } from '@modules/saleOrderItem/service/saleOrderItem.service';
+import { SaleReturnItemService } from '@modules/saleReturnItems/service/saleReturnItem.service';
+import { Utils } from 'src/utils';
 
 @Resolver('Orders')
 export class OrdersResolver {
-  constructor(private readonly ordersService: OrderService) { }
+  constructor(
+    private readonly ordersService: OrderService,
+    private readonly soItemSvc: SaleOrderItemService,
+    private readonly srItemSvc: SaleReturnItemService
+  ) { }
 
   @Query('getAllOrders')
   async getOrders() {
@@ -15,23 +22,63 @@ export class OrdersResolver {
   }
 
   @Query('findOrderById')
-  async findOneById(@Args('salesId') salesId: String): Promise<Order> {
-    return this.ordersService.findById({ salesId: salesId });
+  async findOneById(@Args('salesId') salesId: string): Promise<Order> {
+    const orderModel = await this.ordersService.findById({ salesId: salesId });
+    const orderItems = await this.soItemSvc.getLineItemsBySaleId({ salesId: salesId });
+    let returnItems = await this.srItemSvc.getreturnItemsBySaleId({ salesId: salesId });
+    const orderObj = {
+      ...orderModel,
+      lineItems: orderItems,
+      returnItems: returnItems
+    }
+    return Utils.CreatePromise<Order>(orderObj);
   }
 
   @Mutation('createOrder')
   async createOrder(@Args('createOrderInput') args: OrderInput): Promise<Order> {
-    return await this.ordersService.create(args);
+    const customerSaleId = uuid.v4();
+    const soItemSvc = this.soItemSvc;
+    const srItemSvc = this.srItemSvc;
+    await Promise.all(
+      args.lineItems.map(async function (litem) {
+        let litemObj = Object.create(null);
+        litemObj.orderId = args.orderId;
+        litemObj.price = litem.price;
+        litemObj.salesId = customerSaleId;
+        litemObj.productId = litem.productId
+        litemObj.productName = litem.productName
+        litemObj.quantity = litem.quantity
+        if (args.isReturnOrder) {
+          litemObj.saleReturnItemId = uuid.v4();
+          litemObj.returnReason = litem.returnReason
+          litemObj.returnStatus = litem.returnStatus
+          await srItemSvc.create(litemObj)
+        }
+        else {
+          litemObj.saleOrderItemId = uuid.v4();
+          await soItemSvc.create(litemObj)
+        }
+      })
+    );
+    const orderModel = await this.ordersService.create(args, { salesId: customerSaleId });
+    const orderItems = await this.soItemSvc.getLineItemsBySaleId({ salesId: customerSaleId });
+    const returnItems = await this.srItemSvc.getreturnItemsBySaleId({ salesId: customerSaleId });
+    const orderObj: Order = {
+      ...orderModel,
+      lineItems: orderItems,
+      returnItems: returnItems
+    }
+    return Utils.CreatePromise<Order>(orderObj);
   }
 
   @Mutation('updateOrder')
-  async updateOrder(@Args('salesId') salesId: String, @Args('updateOrderInput') updateOrderInput: OrderInput): Promise<Order> {
+  async updateOrder(@Args('salesId') salesId: string, @Args('updateOrderInput') updateOrderInput: OrderInput): Promise<OrderModel> {
     return await this.ordersService.update({ salesId: salesId }, updateOrderInput);
   }
 
 
   @Mutation('deleteOrder')
-  deleteOrder(@Args('salesId') salesId: String) {
+  deleteOrder(@Args('salesId') salesId: string) {
     return this.ordersService.delete({ salesId });
   }
 }

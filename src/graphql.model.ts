@@ -21,8 +21,19 @@ export interface OrderInput {
     date?: Nullable<DateTime>;
     customerNo?: Nullable<string>;
     customerEmail?: Nullable<string>;
-    orderTotal?: Nullable<string>;
+    orderTotal: string;
     status?: Nullable<string>;
+    isReturnOrder?: Nullable<boolean>;
+    lineItems: LineItem[];
+}
+
+export interface LineItem {
+    productId: string;
+    productName: string;
+    quantity: number;
+    price: number;
+    returnReason?: Nullable<string>;
+    returnStatus?: Nullable<string>;
 }
 
 export interface IQuery {
@@ -46,6 +57,17 @@ export interface Notification {
     status?: Nullable<string>;
 }
 
+export interface OrderModel {
+    salesId: string;
+    orderId: string;
+    locationId?: Nullable<string>;
+    date?: Nullable<DateTime>;
+    customerNo?: Nullable<string>;
+    customerEmail?: Nullable<string>;
+    orderTotal?: Nullable<string>;
+    status?: Nullable<string>;
+}
+
 export interface Order {
     salesId: string;
     orderId: string;
@@ -55,6 +77,30 @@ export interface Order {
     customerEmail?: Nullable<string>;
     orderTotal?: Nullable<string>;
     status?: Nullable<string>;
+    lineItems: SaleOrderItem[];
+    returnItems?: Nullable<SaleReturnItem[]>;
+}
+
+export interface SaleOrderItem {
+    saleOrderItemId: string;
+    salesId: string;
+    orderId: string;
+    productId: string;
+    productName?: Nullable<string>;
+    quantity: number;
+    price: number;
+}
+
+export interface SaleReturnItem {
+    saleReturnItemId: string;
+    salesId: string;
+    orderId: string;
+    productId: string;
+    productName?: Nullable<string>;
+    quantity: number;
+    price: number;
+    returnReason: string;
+    returnStatus: string;
 }
 
 export type DateTime = any;
