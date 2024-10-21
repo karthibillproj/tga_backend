@@ -11,6 +11,9 @@ export const SaleReturnItemSchema = new Schema({
     orderId: {
         type: String
     },
+    originalOrderId: {
+        type: String
+    },
     productId: {
         type: String,
     },

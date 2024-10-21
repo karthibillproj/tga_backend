@@ -2,7 +2,7 @@
 
 import { Query, Resolver, Mutation, Args } from '@nestjs/graphql';
 import { OrderService } from '../service/orders.service';
-import { Order, OrderInput, OrderModel } from '../../../graphql.model'
+import { CreateOrderRequest, Order, OrderInput, OrderModel } from '../../../graphql.model'
 import * as uuid from 'uuid';
 import { SaleOrderItemService } from '@modules/saleOrderItem/service/saleOrderItem.service';
 import { SaleReturnItemService } from '@modules/saleReturnItems/service/saleReturnItem.service';
@@ -25,7 +25,7 @@ export class OrdersResolver {
   async findOneById(@Args('salesId') salesId: string): Promise<Order> {
     const orderModel = await this.ordersService.findById({ salesId: salesId });
     const orderItems = await this.soItemSvc.getLineItemsBySaleId({ salesId: salesId });
-    let returnItems = await this.srItemSvc.getreturnItemsBySaleId({ salesId: salesId });
+    const returnItems = await this.srItemSvc.getReturnItems({ salesId: salesId }, orderModel.orderId);
     const orderObj = {
       ...orderModel,
       lineItems: orderItems,
@@ -35,20 +35,21 @@ export class OrdersResolver {
   }
 
   @Mutation('createOrder')
-  async createOrder(@Args('createOrderInput') args: OrderInput): Promise<Order> {
+  async createOrder(@Args('createOrderInput') args: CreateOrderRequest): Promise<Order> {
     const customerSaleId = uuid.v4();
     const soItemSvc = this.soItemSvc;
     const srItemSvc = this.srItemSvc;
     await Promise.all(
       args.lineItems.map(async function (litem) {
         let litemObj = Object.create(null);
-        litemObj.orderId = args.orderId;
+        litemObj.orderId = args.orderInput.orderId;
         litemObj.price = litem.price;
         litemObj.salesId = customerSaleId;
         litemObj.productId = litem.productId
         litemObj.productName = litem.productName
         litemObj.quantity = litem.quantity
-        if (args.isReturnOrder) {
+        if (args.orderInput.originalOrderId) {
+          litemObj.originalOrderId = args.orderInput.originalOrderId
           litemObj.saleReturnItemId = uuid.v4();
           litemObj.returnReason = litem.returnReason
           litemObj.returnStatus = litem.returnStatus
@@ -62,7 +63,7 @@ export class OrdersResolver {
     );
     const orderModel = await this.ordersService.create(args, { salesId: customerSaleId });
     const orderItems = await this.soItemSvc.getLineItemsBySaleId({ salesId: customerSaleId });
-    const returnItems = await this.srItemSvc.getreturnItemsBySaleId({ salesId: customerSaleId });
+    const returnItems = await this.srItemSvc.getReturnItems({ salesId: customerSaleId }, orderModel.orderId);
     const orderObj: Order = {
       ...orderModel,
       lineItems: orderItems,

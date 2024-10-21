@@ -10,13 +10,18 @@ type Query {
 
 
 type Mutation {
-  createOrder(createOrderInput: OrderInput!): Order
+  createOrder(createOrderInput: CreateOrderRequest!): Order
   updateOrder(salesId: String!, updateOrderInput: OrderInput!): Order
   deleteOrder(salesId: String!): Order
 }
 
 scalar DateTime
 @specifiedBy(url: "https://scalars.graphql.org/andimarek/date-time")
+
+input CreateOrderRequest {
+  orderInput: OrderInput!
+  lineItems : [LineItem!]!
+}
 
 input OrderInput {
   orderId: String!
@@ -26,9 +31,7 @@ input OrderInput {
   customerEmail: String
   orderTotal:String!
   status: String,
-
-  isReturnOrder:Boolean
-  lineItems: [LineItem!]!
+  originalOrderId:String
 }
 
 input LineItem {

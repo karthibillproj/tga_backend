@@ -15,6 +15,11 @@ export interface NotificationInput {
     notificationTypes?: Nullable<string>;
 }
 
+export interface CreateOrderRequest {
+    orderInput: OrderInput;
+    lineItems: LineItem[];
+}
+
 export interface OrderInput {
     orderId: string;
     locationId?: Nullable<string>;
@@ -23,8 +28,7 @@ export interface OrderInput {
     customerEmail?: Nullable<string>;
     orderTotal: string;
     status?: Nullable<string>;
-    isReturnOrder?: Nullable<boolean>;
-    lineItems: LineItem[];
+    originalOrderId?: Nullable<string>;
 }
 
 export interface LineItem {
@@ -44,7 +48,7 @@ export interface IQuery {
 
 export interface IMutation {
     createNotification(createNotificationInput: NotificationInput): Nullable<Notification> | Promise<Nullable<Notification>>;
-    createOrder(createOrderInput: OrderInput): Nullable<Order> | Promise<Nullable<Order>>;
+    createOrder(createOrderInput: CreateOrderRequest): Nullable<Order> | Promise<Nullable<Order>>;
     updateOrder(salesId: string, updateOrderInput: OrderInput): Nullable<Order> | Promise<Nullable<Order>>;
     deleteOrder(salesId: string): Nullable<Order> | Promise<Nullable<Order>>;
 }
@@ -95,6 +99,7 @@ export interface SaleReturnItem {
     saleReturnItemId: string;
     salesId: string;
     orderId: string;
+    originalOrderId: string;
     productId: string;
     productName?: Nullable<string>;
     quantity: number;

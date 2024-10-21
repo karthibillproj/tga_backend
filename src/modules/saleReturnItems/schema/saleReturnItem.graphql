@@ -2,6 +2,7 @@ type SaleReturnItem {
   saleReturnItemId: String!
   salesId: String!
   orderId: String!
+  originalOrderId: String!
   productId: String!
   productName: String
   quantity: Int!

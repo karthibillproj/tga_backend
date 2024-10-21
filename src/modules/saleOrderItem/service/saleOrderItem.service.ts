@@ -25,7 +25,7 @@ export class SaleOrderItemService {
     }
 
     async getLineItemsBySaleId(orderKey: OrderKey) {
-        return (await this.soItemModel.scan('salesId').eq(orderKey.salesId).exec()).map(function(item){
+        return (await this.soItemModel.scan('salesId').eq(orderKey.salesId).exec()).map(function (item) {
             return item;
         });
     }
