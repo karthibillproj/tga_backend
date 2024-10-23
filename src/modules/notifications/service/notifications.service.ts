@@ -35,5 +35,8 @@ export class NotificationService {
     return this.notificationModel.scan().exec();
   }
 
+  findByStatus(status: string) {
+    return this.notificationModel.scan('status').eq(status).exec();
+  }
 
 }

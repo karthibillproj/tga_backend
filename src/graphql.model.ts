@@ -15,6 +15,13 @@ export interface NotificationInput {
     notificationTypes?: Nullable<string>;
 }
 
+export interface UpdateNotificationInput {
+    message?: Nullable<string>;
+    status?: Nullable<string>;
+    date?: Nullable<DateTime>;
+    notificationTypes?: Nullable<string>;
+}
+
 export interface OrderInput {
     orderId: string;
     locationId?: Nullable<string>;
@@ -27,12 +34,14 @@ export interface OrderInput {
 
 export interface IQuery {
     notifications(): Nullable<Nullable<Notification>[]> | Promise<Nullable<Nullable<Notification>[]>>;
+    notificationsByStatus(status: string): Nullable<Nullable<Notification>[]> | Promise<Nullable<Nullable<Notification>[]>>;
     getAllOrders(): Nullable<Nullable<Order>[]> | Promise<Nullable<Nullable<Order>[]>>;
     findOrderById(salesId: string): Nullable<Order> | Promise<Nullable<Order>>;
 }
 
 export interface IMutation {
     createNotification(createNotificationInput: NotificationInput): Nullable<Notification> | Promise<Nullable<Notification>>;
+    updateNotification(notificationId: string, updateNotificationInput: UpdateNotificationInput): Nullable<Notification> | Promise<Nullable<Notification>>;
     createOrder(createOrderInput: OrderInput): Nullable<Order> | Promise<Nullable<Order>>;
     updateOrder(salesId: string, updateOrderInput: OrderInput): Nullable<Order> | Promise<Nullable<Order>>;
     deleteOrder(salesId: string): Nullable<Order> | Promise<Nullable<Order>>;
