@@ -5,12 +5,13 @@ schema {
 
 type Query {
    notifications: [Notification]
+   notificationsByStatus(status: String!): [Notification]
 }
 
 
 type Mutation {
   createNotification(createNotificationInput: NotificationInput!): Notification
-  
+  updateNotification(notificationId: String!, updateNotificationInput: UpdateNotificationInput!): Notification
 }
 
 scalar DateTime
@@ -18,6 +19,13 @@ scalar DateTime
 
 input NotificationInput {
   message: String!
+  status: String
+  date: DateTime
+  notificationTypes: String
+}
+
+input UpdateNotificationInput {
+  message: String
   status: String
   date: DateTime
   notificationTypes: String
