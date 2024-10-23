@@ -45,6 +45,3 @@ lerna-debug.log*
 
 # Build managers
 .yarn/*
-
-# Generate Graphql Model
-/src/graphql.model.ts

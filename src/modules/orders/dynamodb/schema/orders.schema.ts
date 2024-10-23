@@ -3,7 +3,7 @@ import { Schema } from 'dynamoose';
 export const OrderSchema = new Schema({
   salesId: {
     type: String,
-    hashKey: true,
+    hashKey: true
   },
   orderId: {
     type: String,
