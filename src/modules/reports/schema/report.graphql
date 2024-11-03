@@ -1,0 +1,19 @@
+# src/reports/schema/report.graphql
+
+type Report {
+    reportUrl: String!
+}
+
+type Query {
+  getInventoryReport(reportType: String!, filters: FilterInput): Report
+  getSalesTrendsReport(reportType: String!, filters: FilterInput): Report
+  getVendorPerformanceReport(reportType: String!, filters: FilterInput): Report
+  getOrderTransactionReport(reportType: String!, filters: FilterInput): Report
+}
+
+input FilterInput {
+  productId: String
+  location: String
+  startDate: String
+  endDate: String
+}

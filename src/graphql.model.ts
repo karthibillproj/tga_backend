@@ -15,16 +15,16 @@ export interface NotificationInput {
     notificationTypes?: Nullable<string>;
 }
 
-export interface CreateOrderRequest {
-    orderInput: OrderInput;
-    lineItems: LineItem[];
-}
-
 export interface UpdateNotificationInput {
     message?: Nullable<string>;
     status?: Nullable<string>;
     date?: Nullable<DateTime>;
     notificationTypes?: Nullable<string>;
+}
+
+export interface CreateOrderRequest {
+    orderInput: OrderInput;
+    lineItems: LineItem[];
 }
 
 export interface OrderInput {
@@ -47,11 +47,22 @@ export interface LineItem {
     returnStatus?: Nullable<string>;
 }
 
+export interface FilterInput {
+    productId?: Nullable<string>;
+    location?: Nullable<string>;
+    startDate?: Nullable<string>;
+    endDate?: Nullable<string>;
+}
+
 export interface IQuery {
     notifications(): Nullable<Nullable<Notification>[]> | Promise<Nullable<Nullable<Notification>[]>>;
     notificationsByStatus(status: string): Nullable<Nullable<Notification>[]> | Promise<Nullable<Nullable<Notification>[]>>;
     getAllOrders(): Nullable<Nullable<Order>[]> | Promise<Nullable<Nullable<Order>[]>>;
     findOrderById(salesId: string): Nullable<Order> | Promise<Nullable<Order>>;
+    getInventoryReport(reportType: string, filters?: Nullable<FilterInput>): Nullable<Report> | Promise<Nullable<Report>>;
+    getSalesTrendsReport(reportType: string, filters?: Nullable<FilterInput>): Nullable<Report> | Promise<Nullable<Report>>;
+    getVendorPerformanceReport(reportType: string, filters?: Nullable<FilterInput>): Nullable<Report> | Promise<Nullable<Report>>;
+    getOrderTransactionReport(reportType: string, filters?: Nullable<FilterInput>): Nullable<Report> | Promise<Nullable<Report>>;
 }
 
 export interface IMutation {
@@ -92,6 +103,10 @@ export interface Order {
     status?: Nullable<string>;
     lineItems: SaleOrderItem[];
     returnItems?: Nullable<SaleReturnItem[]>;
+}
+
+export interface Report {
+    reportUrl: string;
 }
 
 export interface SaleOrderItem {

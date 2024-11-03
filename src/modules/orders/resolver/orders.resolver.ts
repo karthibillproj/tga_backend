@@ -6,7 +6,7 @@ import { CreateOrderRequest, Order, OrderInput, OrderModel } from '../../../grap
 import * as uuid from 'uuid';
 import { SaleOrderItemService } from '@modules/saleOrderItem/service/saleOrderItem.service';
 import { SaleReturnItemService } from '@modules/saleReturnItems/service/saleReturnItem.service';
-import { Utils } from 'src/utils';
+import { Utils } from 'src/Utils';
 
 @Resolver('Orders')
 export class OrdersResolver {
