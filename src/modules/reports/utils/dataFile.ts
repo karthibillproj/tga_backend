@@ -1,0 +1,51 @@
+// Sample data for each report type
+export const reports = {
+    inventory: [
+        { productId: 'P001', location: 'Warehouse A', quantity: 150, startDate: '2023-01-01', endDate: '2023-01-10' },
+        { productId: 'P002', location: 'Warehouse B', quantity: 90, startDate: '2023-01-02', endDate: '2023-01-11' },
+        { productId: 'P003', location: 'Warehouse A', quantity: 120, startDate: '2023-01-03', endDate: '2023-01-12' },
+        { productId: 'P004', location: 'Warehouse C', quantity: 70, startDate: '2023-01-04', endDate: '2023-01-13' },
+        { productId: 'P005', location: 'Warehouse D', quantity: 200, startDate: '2023-01-05', endDate: '2023-01-14' },
+        { productId: 'P006', location: 'Warehouse B', quantity: 50, startDate: '2023-01-06', endDate: '2023-01-15' },
+        { productId: 'P007', location: 'Warehouse E', quantity: 180, startDate: '2023-01-07', endDate: '2023-01-16' },
+        { productId: 'P008', location: 'Warehouse F', quantity: 95, startDate: '2023-01-08', endDate: '2023-01-17' },
+        { productId: 'P009', location: 'Warehouse G', quantity: 110, startDate: '2023-01-09', endDate: '2023-01-18' },
+        { productId: 'P010', location: 'Warehouse H', quantity: 250, startDate: '2023-01-10', endDate: '2023-01-19' },
+    ],
+    sales: [
+        { orderId: 'O001', productId: 'P001', quantity: 30, date: '2023-01-15', startDate: '2023-01-10', endDate: '2023-01-15' },
+        { orderId: 'O002', productId: 'P002', quantity: 20, date: '2023-01-16', startDate: '2023-01-11', endDate: '2023-01-16' },
+        { orderId: 'O003', productId: 'P003', quantity: 15, date: '2023-01-17', startDate: '2023-01-12', endDate: '2023-01-17' },
+        { orderId: 'O004', productId: 'P004', quantity: 10, date: '2023-01-18', startDate: '2023-01-13', endDate: '2023-01-18' },
+        { orderId: 'O005', productId: 'P005', quantity: 25, date: '2023-01-19', startDate: '2023-01-14', endDate: '2023-01-19' },
+        { orderId: 'O006', productId: 'P006', quantity: 40, date: '2023-01-20', startDate: '2023-01-15', endDate: '2023-01-20' },
+        { orderId: 'O007', productId: 'P007', quantity: 35, date: '2023-01-21', startDate: '2023-01-16', endDate: '2023-01-21' },
+        { orderId: 'O008', productId: 'P008', quantity: 50, date: '2023-01-22', startDate: '2023-01-17', endDate: '2023-01-22' },
+        { orderId: 'O009', productId: 'P009', quantity: 45, date: '2023-01-23', startDate: '2023-01-18', endDate: '2023-01-23' },
+        { orderId: 'O010', productId: 'P010', quantity: 60, date: '2023-01-24', startDate: '2023-01-19', endDate: '2023-01-24' },
+    ],
+    vendorPerformance: [
+        { vendorId: 'V001', name: 'Vendor A', performanceScore: 85, startDate: '2023-01-01', endDate: '2023-01-10' },
+        { vendorId: 'V002', name: 'Vendor B', performanceScore: 78, startDate: '2023-01-02', endDate: '2023-01-11' },
+        { vendorId: 'V003', name: 'Vendor C', performanceScore: 92, startDate: '2023-01-03', endDate: '2023-01-12' },
+        { vendorId: 'V004', name: 'Vendor D', performanceScore: 88, startDate: '2023-01-04', endDate: '2023-01-13' },
+        { vendorId: 'V005', name: 'Vendor E', performanceScore: 80, startDate: '2023-01-05', endDate: '2023-01-14' },
+        { vendorId: 'V006', name: 'Vendor F', performanceScore: 75, startDate: '2023-01-06', endDate: '2023-01-15' },
+        { vendorId: 'V007', name: 'Vendor G', performanceScore: 95, startDate: '2023-01-07', endDate: '2023-01-16' },
+        { vendorId: 'V008', name: 'Vendor H', performanceScore: 70, startDate: '2023-01-08', endDate: '2023-01-17' },
+        { vendorId: 'V009', name: 'Vendor I', performanceScore: 85, startDate: '2023-01-09', endDate: '2023-01-18' },
+        { vendorId: 'V010', name: 'Vendor J', performanceScore: 90, startDate: '2023-01-10', endDate: '2023-01-19' },
+    ],
+    transactionHistory: [
+        { orderId: 'O001', productId: 'P001', transactionType: 'Sale', quantity: 30, date: '2023-01-15', startDate: '2023-01-10', endDate: '2023-01-15' },
+        { orderId: 'O002', productId: 'P002', transactionType: 'Sale', quantity: 20, date: '2023-01-16', startDate: '2023-01-11', endDate: '2023-01-16' },
+        { orderId: 'O003', productId: 'P003', transactionType: 'Return', quantity: 5, date: '2023-01-17', startDate: '2023-01-12', endDate: '2023-01-17' },
+        { orderId: 'O004', productId: 'P004', transactionType: 'Sale', quantity: 15, date: '2023-01-18', startDate: '2023-01-13', endDate: '2023-01-18' },
+        { orderId: 'O005', productId: 'P005', transactionType: 'Return', quantity: 10, date: '2023-01-19', startDate: '2023-01-14', endDate: '2023-01-19' },
+        { orderId: 'O006', productId: 'P006', transactionType: 'Sale', quantity: 40, date: '2023-01-20', startDate: '2023-01-15', endDate: '2023-01-20' },
+        { orderId: 'O007', productId: 'P007', transactionType: 'Sale', quantity: 35, date: '2023-01-21', startDate: '2023-01-16', endDate: '2023-01-21' },
+        { orderId: 'O008', productId: 'P008', transactionType: 'Return', quantity: 20, date: '2023-01-22', startDate: '2023-01-17', endDate: '2023-01-22' },
+        { orderId: 'O009', productId: 'P009', transactionType: 'Sale', quantity: 45, date: '2023-01-23', startDate: '2023-01-18', endDate: '2023-01-23' }
+    ],
+     default: [ ]
+};

@@ -6,12 +6,16 @@ export const generatePDF = async (data: any[], type: string) => {
   // Initialize a new PDFDocument
   const doc = new PDFDocument();
 
-  // Specify the output file path
-  const filePath = path.join(
-    __dirname,
-    `../../public/reports/${type}-report.pdf`,
-  );
+  const directoryPath = path.resolve(process.cwd(), 'public', 'reports');
+    if (!fs.existsSync(directoryPath)) {
+      fs.mkdirSync(directoryPath, { recursive: true });
+    }
 
+    path.join(directoryPath, `${type}-report.csv`)
+  // Specify the output file path
+  const filePath = path.join(directoryPath, `${type}-report.pdf`);
+  
+ 
   // Create a write stream to save the PDF
   const writeStream = fs.createWriteStream(filePath);
   doc.pipe(writeStream);
@@ -37,6 +41,6 @@ export const generatePDF = async (data: any[], type: string) => {
 
   // Wait for the file to finish writing before returning
   await new Promise((resolve) => writeStream.on('finish', resolve));
-
-  return `http://localhost:3000/reports/${type}-report.pdf`;
+  //var reports={ name: type, url: `http://localhost:3000/reports/${type}-report.pdf` };
+  return { name: type, url: `http://localhost:3000/reports/${type}-report.pdf` };
 };
