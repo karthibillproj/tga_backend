@@ -42,5 +42,5 @@ export const generatePDF = async (data: any[], type: string) => {
   // Wait for the file to finish writing before returning
   await new Promise((resolve) => writeStream.on('finish', resolve));
   //var reports={ name: type, url: `http://localhost:3000/reports/${type}-report.pdf` };
-  return { name: type, url: `http://localhost:3000/reports/${type}-report.pdf` };
+  return { name: type, url: `http://localhost:3002/reports/${type}-report.pdf` };
 };
