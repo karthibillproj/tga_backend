@@ -1,7 +1,7 @@
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
-import { RabbitmqConsumerService } from './rabbitmq-consumer/rabbitmq-consumer.service';
+//import { RabbitmqConsumerService } from './rabbitmq-consumer/rabbitmq-consumer.service';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import * as path from 'path';
 
@@ -20,8 +20,8 @@ async function bootstrap() {
   }));
   app.enableCors();
   app.useStaticAssets(path.join(process.cwd(), 'public'));
-  const rabbitmqConsumerService = app.get(RabbitmqConsumerService);
-  await rabbitmqConsumerService.consumeMessages();
+ // const rabbitmqConsumerService = app.get(RabbitmqConsumerService);
+  //await rabbitmqConsumerService.consumeMessages();
   await app.listen(3002);
 }
 bootstrap();

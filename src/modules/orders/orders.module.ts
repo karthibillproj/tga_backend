@@ -5,8 +5,8 @@ import { DynamooseModule } from 'nestjs-dynamoose';
 
 import { OrdersResolver } from './resolver/orders.resolver';
 import { OrderService } from './service/orders.service';
-import { RabbitmqPublisherService } from 'src/rabbitmq-publisher/rabbitmq-publisher.service';
-import { RabbitmqConsumerService } from 'src/rabbitmq-consumer/rabbitmq-consumer.service';
+//import { RabbitmqPublisherService } from 'src/rabbitmq-publisher/rabbitmq-publisher.service';
+//import { RabbitmqConsumerService } from 'src/rabbitmq-consumer/rabbitmq-consumer.service';
 import { SaleOrderItemModule } from '@modules/saleOrderItem/saleOrderItem.module';
 import { SaleReturnItemModule } from '@modules/saleReturnItems/saleReturnItem.module';
 
@@ -23,6 +23,9 @@ import { SaleReturnItemModule } from '@modules/saleReturnItems/saleReturnItem.mo
     SaleOrderItemModule,
     SaleReturnItemModule
   ],
-  providers: [OrderService, OrdersResolver, RabbitmqPublisherService, RabbitmqConsumerService],
+  providers: [OrderService, OrdersResolver,
+    // RabbitmqPublisherService, 
+    // RabbitmqConsumerService
+    ],
 })
 export class OrderModule { }

@@ -22,7 +22,7 @@ import { ConfigModule } from '@nestjs/config';
       },
     }),
     DynamooseModule.forRoot({
-      local: false,
+      local: true,
       logger: true,
       aws: {
         accessKeyId: process.env.AWS_ACCESS_KEY_ID,
